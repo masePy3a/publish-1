@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOEIC Ability Measure Training</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+      max-width: 600px;
+      width: 100%;
+      padding: 30px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+      font-size: 28px;
+    }
+    .timer-section {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: #f0f0f0;
+      border-radius: 8px;
+    }
+    #timer {
+      font-size: 3em;
+      font-weight: bold;
+      color: #667eea;
+      margin: 10px 0;
+      font-family: 'Courier New', monospace;
+    }
+    #message {
+      color: #666;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .start-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .start-btn:hover {
+      transform: scale(1.05);
+    }
+    .quiz-section {
+      margin-top: 30px;
+    }
+    .question-header {
+      color: #667eea;
+      font-weight: bold;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+    #question {
+      font-size: 18px;
+      line-height: 1.6;
+      color: #333;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f9f9f9;
+      border-left: 4px solid #667eea;
+      border-radius: 4px;
+    }
+    #options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .option-btn {
+      padding: 15px;
+      background: #f0f0f0;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: left;
+      font-weight: 500;
+    }
+    .option-btn:hover {
+      background: #e8e8ff;
+      border-color: #667eea;
+    }
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    #result {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-align: center;
+      min-height: 30px;
+    }
+    .correct {
+      color: #28a745;
+    }
+    .incorrect {
+      color: #dc3545;
+    }
+    #explanation {
+      background: #f0f8ff;
+      border-left: 4px solid #667eea;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #555;
+      display: none;
+    }
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+    button.speak-btn {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    button.speak-btn:hover {
+      background: #218838;
+    }
+    #score {
+      text-align: center;
+      font-size: 16px;
+      color: #667eea;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #ddd;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎓 TOEIC Ability Measure</h1>
+
+    <!-- Timer Section -->
+    <div class="timer-section">
+      <h2>⏱ Timer</h2>
+      <p id="timer">20:00</p>
+      <button class="start-btn" onclick="startTraining()">Start Training (20 minutes)</button>
+      <p id="message">Click the button to begin your 20-minute training session.</p>
+    </div>
+
+    <!-- Quiz Section -->
+    <div class="quiz-section">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="question-header" id="questionHeader">Question 1 of 7</div>
+      <div id="dialogueContext" style="background: #e8f4f8; padding: 12px; border-radius: 6px; margin-bottom: 15px; display: none; border-left: 4px solid #17a2b8;">
+        <strong style="color: #17a2b8;">Dialogue:</strong>
+        <p id="dialogueText" style="margin-top: 8px; font-size: 15px;"></p>
+      </div>
+      <p id="question">Click "Start Training" to begin.</p>
+      <div id="options"></div>
+      <p id="result"></p>
+      <div id="explanation"></div>
+      <div class="button-group">
+        <button class="speak-btn" onclick="speakAll()">🔊 Speak All (Dialogue + Question)</button>
+        <button class="speak-btn" onclick="speakQuestion()">🔊 Speak Question Only</button>
+      </div>
+      <p id="score">Score: 0 / 7</p>
+    </div>
+  </div>
+
+  <script>
+    // Timer functionality with better precision
+    let countdown;
+    let timerActive = false;
+
+    function startTraining() {
+      if (timerActive) return;
+      timerActive = true;
+      let timeRemaining = 20 * 60;
+      document.querySelector('.start-btn').disabled = true;
+
+      countdown = setInterval(() => {
+        timeRemaining--;
+        let minutes = Math.floor(timeRemaining / 60);
+        let seconds = timeRemaining % 60;
+        document.getElementById("timer").textContent =
+          minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+
+        if (timeRemaining <= 0) {
+          clearInterval(countdown);
+          document.getElementById("message").textContent = "Training complete! Well done!";
+          timerActive = false;
+          document.querySelector('.start-btn').disabled = false;
+        }
+      }, 1000);
+
+      loadQuestion();
+    }
+
+    // TOEIC Quiz Data - Real TOEIC Format (Part 2-4)
+    const quizData = [
+      // Part 2 - Question & Response
+      {
+        part: "Part 2",
+        type: "Question & Response",
+        question: "When did you submit the report to the manager?",
+        options: ["① I will submit it tomorrow.", "② Yes, the manager confirmed it.", "③ I submitted it before the deadline yesterday."],
+        answer: 2,
+        explanation: "'When did you submit' asks for a past action. The answer uses past tense 'I submitted' which directly answers the question. 'Before the deadline' is a time context that makes sense with the question."
+      },
+      // Part 2 - Question & Response
+      {
+        part: "Part 2",
+        type: "Question & Response",
+        question: "Could you repeat that announcement, please?",
+        options: ["① Yes, I'll repeat it.", "② The announcement is about the meeting.", "③ Sure, the announcement concerns a schedule change."],
+        answer: 2,
+        explanation: "'Could you repeat' is a polite request. Answer ② doesn't address the request. Answer ③ uses 'Sure' to agree and provides the repeated content naturally."
+      },
+      // Part 2 - Question & Response
+      {
+        part: "Part 2",
+        type: "Question & Response",
+        question: "Who will attend the equipment inspection tomorrow?",
+        options: ["① The equipment is in the factory.", "② The maintenance team will attend it.", "③ Yes, I attended yesterday."],
+        answer: 1,
+        explanation: "'Who will attend' asks for people. Answer ② 'The maintenance team' answers who. Answer ① describes what, and ③ uses past tense when future is asked."
+      },
+
+      // Part 3 - Short Conversation
+      {
+        part: "Part 3",
+        type: "Conversation",
+        question: "Why does the woman imply the conference was excellent?",
+        dialogueContext: "Man: How was the conference? Woman: Well, we confirmed all the details for the equipment contract, and everyone was very engaged.",
+        options: ["① Because it was productive and productive", "② Because the contract was outstanding", "③ Because the contract details were confirmed and participants were engaged"],
+        answer: 2,
+        explanation: "'Imply' means suggest indirectly. The woman says details were 'confirmed' and everyone was 'engaged'—these details imply success and excellence without directly saying 'it was excellent.'"
+      },
+
+      // Part 3 - Short Conversation
+      {
+        part: "Part 3",
+        type: "Conversation",
+        question: "What will the company do next regarding the announcement?",
+        dialogueContext: "Woman: Did you hear the announcement about the new equipment? Man: Not yet. When will they officially announce it? Woman: Tomorrow morning. Everyone needs to reply with their availability to attend the training.",
+        options: ["① Cancel the meeting", "② Reply with availability for the training", "③ Submit the report"],
+        answer: 1,
+        explanation: "The woman says 'Everyone needs to reply with their availability to attend the training.' This is the explicit next action that employees must take."
+      },
+
+      // Part 4 - Short Talk/Announcement
+      {
+        part: "Part 4",
+        type: "Short Talk",
+        question: "What is the purpose of this announcement?",
+        dialogueContext: "[Announcement] Good morning. This is an important announcement concerning our new office equipment. Please confirm that you have received all the necessary materials. We will be submitting the official report before the deadline. If you have any questions, please contact the equipment manager. Thank you.",
+        options: ["① To announce equipment arrival and request confirmation", "② To schedule a meeting", "③ To announce a contract"],
+        answer: 0,
+        explanation: "The announcement states it's about 'new office equipment' and requests confirmation of materials. 'We will be submitting the official report before the deadline' reinforces the purpose."
+      },
+
+      // Part 4 - Short Talk/Announcement
+      {
+        part: "Part 4",
+        type: "Short Talk",
+        question: "What should employees do in response to this announcement?",
+        dialogueContext: "[Announcement] Attention all staff. The company has decided to upgrade our office equipment. The new equipment will arrive next week. Please prepare your workspace and ensure you are available for the training session. Your attendance is confirmed, but please reply if you cannot attend. This is an excellent opportunity to improve our productivity.",
+        options: ["① Prepare workspace and confirm attendance", "② Submit equipment contracts", "③ Schedule meetings"],
+        answer: 0,
+        explanation: "The announcement explicitly states: 'Please prepare your workspace' and 'reply if you cannot attend.' This tells employees what action to take next."
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let isAnswered = false;
+    let autoProgressTimeout;
+
+    function updateProgress() {
+      const progress = ((currentQuestion + 1) / quizData.length) * 100;
+      document.getElementById("progressFill").style.width = progress + "%";
+      document.getElementById("questionHeader").textContent = 
+        `${quizData[currentQuestion].part} - Question ${currentQuestion + 1} of ${quizData.length}`;
+    }
+
+    function loadQuestion() {
+      clearTimeout(autoProgressTimeout);
+      isAnswered = false;
+      const q = quizData[currentQuestion];
+      updateProgress();
+      
+      document.getElementById("question").textContent = q.question;
+      
+      // Show dialogue context for Part 3 and Part 4
+      const dialogueDiv = document.getElementById("dialogueContext");
+      if (q.dialogueContext) {
+        dialogueDiv.style.display = "block";
+        document.getElementById("dialogueText").textContent = q.dialogueContext;
+      } else {
+        dialogueDiv.style.display = "none";
+      }
+      
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      
+      q.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(index, btn);
+        optionsDiv.appendChild(btn);
+      });
+      
+      document.getElementById("result").textContent = "";
+      document.getElementById("explanation").style.display = "none";
+      document.getElementById("explanation").textContent = "";
+    }
+
+    function checkAnswer(selected, buttonElement) {
+      if (isAnswered) return;
+      isAnswered = true;
+      
+      const q = quizData[currentQuestion];
+      const resultDiv = document.getElementById("result");
+      const explanationDiv = document.getElementById("explanation");
+      const optionButtons = document.querySelectorAll(".option-btn");
+      
+      // Disable all buttons
+      optionButtons.forEach(btn => btn.disabled = true);
+      
+      if (selected === q.answer) {
+        resultDiv.textContent = "✓ Correct!";
+        resultDiv.className = "correct";
+        score++;
+      } else {
+        resultDiv.textContent = "✗ Incorrect";
+        resultDiv.className = "incorrect";
+      }
+      
+      // Show explanation
+      explanationDiv.textContent = q.explanation;
+      explanationDiv.style.display = "block";
+      
+      // Update score
+      document.getElementById("score").textContent = `Score: ${score} / ${quizData.length}`;
+      
+      // Auto-progress to next question after 5 seconds
+      autoProgressTimeout = setTimeout(() => {
+        nextQuestion();
+      }, 5000);
+    }
+
+    function nextQuestion() {
+      clearTimeout(autoProgressTimeout);
+      currentQuestion++;
+      
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        endQuiz();
+      }
+    }
+
+    function endQuiz() {
+      document.getElementById("question").textContent = "Quiz Complete!";
+      document.getElementById("options").innerHTML = "";
+      document.getElementById("result").textContent = "";
+      document.getElementById("explanation").textContent = 
+        `You scored ${score} out of ${quizData.length}. Great effort! Keep practicing to improve your TOEIC score.`;
+      document.getElementById("explanation").style.display = "block";
+      document.getElementById("explanation").style.background = "#fff3cd";
+      document.getElementById("explanation").style.borderLeftColor = "#ffc107";
+    }
+
+    // Text-to-Speech with mobile support
+    function speakAll() {
+      const q = quizData[currentQuestion];
+      // Cancel any ongoing speech
+      window.speechSynthesis.cancel();
+      
+      // First speak dialogue if it exists
+      if (q.dialogueContext) {
+        const dialogueUtterance = new SpeechSynthesisUtterance(q.dialogueContext);
+        dialogueUtterance.lang = "en-US";
+        dialogueUtterance.rate = 0.9;
+        dialogueUtterance.pitch = 1;
+        dialogueUtterance.volume = 1;
+        
+        // After dialogue finishes, speak question
+        dialogueUtterance.onend = () => {
+          setTimeout(() => {
+            speakQuestion();
+          }, 500); // 500ms pause between dialogue and question
+        };
+        
+        window.speechSynthesis.speak(dialogueUtterance);
+      } else {
+        // If no dialogue, just speak the question
+        speakQuestion();
+      }
+    }
+
+    function speakQuestion() {
+      const q = quizData[currentQuestion];
+      // Cancel any ongoing speech
+      window.speechSynthesis.cancel();
+      
+      const utterance = new SpeechSynthesisUtterance(q.question);
+      utterance.lang = "en-US";
+      utterance.rate = 0.95;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+      
+      window.speechSynthesis.speak(utterance);
+    }
+  </script>
+</body>
+</html>
